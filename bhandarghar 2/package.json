@@ -1,0 +1,20 @@
+{
+  "name": "bhandarghar-bihar",
+  "version": "1.0.0",
+  "description": "Offline-first AI Post-Harvest Storage, Spoilage Risk & Distress-Sale Guard for farmers in Bihar.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx serve . -l 3000"
+  },
+  "keywords": [
+    "agritech",
+    "bihar",
+    "post-harvest",
+    "storage",
+    "offline-first",
+    "pwa",
+    "on-device-ai"
+  ],
+  "license": "MIT"
+}

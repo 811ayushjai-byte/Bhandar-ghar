@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123823" />
+    <meta
+      name="description"
+      content="BhandarGhar Bihar: Offline-first AI Post-Harvest Storage, Spoilage Risk & Distress-Sale Guard for farmers in Bihar."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>BhandarGhar Bihar — Offline Post-Harvest Storage AI</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="./assets/icon.svg" alt="BhandarGhar logo" class="brand-logo" />
+          <div>
+            <h1>BhandarGhar <span class="badge-state">BIHAR</span></h1>
+            <p class="brand-sub">Post-Harvest Storage &amp; Hold-vs-Sell AI</p>
+          </div>
+        </div>
+
+        <div class="status-controls">
+          <span id="networkBadge" class="pill pill-online">Online Ready</span>
+          <button id="toggleOfflineBtn" type="button" class="btn-ghost" title="Test how the app behaves with zero internet">
+            Simulate Offline
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-strip">
+        <div>
+          <span class="eyebrow">CROP CYCLE STAGE: 03 STORAGE</span>
+          <h2>Stop Post-Harvest Spoilage &amp; Panic Selling</h2>
+          <p>
+            Works 100% offline on basic smartphones. Predicts safe storage days, scans grain for mold/weevils on-device, and calculates Hold-vs-Sell profit in Mann or Quintal.
+          </p>
+        </div>
+        <div class="hero-metrics">
+          <div class="mini-stat">
+            <strong id="heroBundleSize">0 API Keys</strong>
+            <span>Required to run</span>
+          </div>
+          <div class="mini-stat">
+            <strong>100% Offline</strong>
+            <span>PWA + Local Engine</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Main sections">
+        <button class="tab active" data-tab="calculator" role="tab" aria-selected="true">1. Storage &amp; Profit</button>
+        <button class="tab" data-tab="vision" role="tab" aria-selected="false">2. Grain Vision AI</button>
+        <button class="tab" data-tab="locker" role="tab" aria-selected="false">
+          3. Saved Locker <span id="lockerCount" class="count-pill">0</span>
+        </button>
+        <button class="tab" data-tab="advisor" role="tab" aria-selected="false">4. AI Advisor &amp; Tech</button>
+      </nav>
+
+  
+      <section id="tab-calculator" class="tab-panel active">
+        <div class="grid-two">
+          <form id="storageForm" class="card form-card">
+            <div class="card-head">
+              <h3>Harvest Batch Details</h3>
+              <span class="hint">All math runs locally</span>
+            </div>
+
+            <div class="field-row">
+              <label for="cropId">Crop</label>
+              <select id="cropId" name="cropId"></select>
+            </div>
+
+            <div class="field-row">
+              <label for="beltId">Bihar Agro-Climatic Belt</label>
+              <select id="beltId" name="beltId"></select>
+            </div>
+
+            <div class="field-split">
+              <div class="field-row">
+                <label for="quantity">Quantity</label>
+                <input id="quantity" name="quantity" type="number" min="1" step="0.5" value="25" />
+              </div>
+              <div class="field-row">
+                <label for="unit">Unit (Bihar Local)</label>
+                <select id="unit" name="unit">
+                  <option value="quintal">Quintal (100 kg)</option>
+                  <option value="mann">Mann (40 kg)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-split">
+              <div class="field-row">
+                <label for="storageTypeId">Storage Method</label>
+                <select id="storageTypeId" name="storageTypeId"></select>
+              </div>
+              <div class="field-row">
+                <label for="daysSinceHarvest">Days Already Stored</label>
+                <input id="daysSinceHarvest" name="daysSinceHarvest" type="number" min="0" max="365" value="5" />
+              </div>
+            </div>
+
+            <div class="field-split">
+              <div class="field-row">
+                <label for="biteTest">Physical Grain Bite / Press Check</label>
+                <select id="biteTest" name="biteTest">
+                  <option value="hard_snap">Cracks hard (Dry)</option>
+                  <option value="slightly_soft" selected>Slightly chewy (Medium)</option>
+                  <option value="dents_easily">Dents / squishes easily (Damp)</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="currentPricePerQtl">Today's Local Offer (₹ / Quintal)</label>
+                <input id="currentPricePerQtl" name="currentPricePerQtl" type="number" min="100" step="10" value="1720" />
+              </div>
+            </div>
+
+            <div class="checks-grid">
+              <label class="check-chip">
+                <input type="checkbox" id="clumping" />
+                <span>Lumps / Caking in sacks</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="bagWarmth" />
+                <span>Bag feels warm inside</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="mustyOdor" />
+                <span>Musty / sour smell</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="needsImmediateCash" />
+                <span>Need urgent cash today</span>
+              </label>
+            </div>
+
+            <div id="visionLinkBanner" class="vision-link hidden">
+              <span>Linked Vision Scan Score: <strong id="linkedVisionScore">0</strong>/100</span>
+              <button type="button" id="clearVisionBtn" class="btn-link">Clear Scan</button>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="saveBatchBtn" class="btn-primary">Save Batch to Offline Locker</button>
+              <button type="button" id="copySmsBtn" class="btn-secondary">Copy &lt;160-Char SMS Report</button>
+            </div>
+            <p id="actionFeedback" class="feedback" aria-live="polite"></p>
+          </form>
+
+          <div class="stack">
+            
+            <article class="card result-card">
+              <div class="card-head">
+                <h3>Spoilage Risk &amp; Safe Window</h3>
+                <span id="riskBadge" class="tier-pill tier-moderate">MODERATE</span>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <span class="kpi-label">Risk Score</span>
+                  <strong id="riskScoreVal" class="kpi-val">0/100</strong>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">Safe Window</span>
+                  <strong id="safeDaysVal" class="kpi-val">0 Days</strong>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">Est. Moisture</span>
+                  <strong id="moistureVal" class="kpi-val">0%</strong>
+                  <small id="safeMoistureTarget" class="kpi-sub">Target ≤ 13.5%</small>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">Monthly Loss Rate</span>
+                  <strong id="monthlyLossVal" class="kpi-val">0%</strong>
+                  <small id="pestRisksSub" class="kpi-sub">Mold: Low | Weevil: Low</small>
+                </div>
+              </div>
+
+              <div class="checklist-box">
+                <h4>Immediate Field Action Plan</h4>
+                <ul id="actionChecklist"></ul>
+              </div>
+            </article>
+
+           
+            <article class="card verdict-card">
+              <div class="card-head">
+                <h3>Hold-vs-Sell &amp; Distress-Sale Guard</h3>
+                <span id="qtyConvertedBadge" class="hint">25.00 qtl</span>
+              </div>
+
+              <div id="verdictBanner" class="verdict-banner">
+                <strong id="verdictTitle">Calculating...</strong>
+                <p id="verdictSummary"></p>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Horizon</th>
+                      <th>Est. Price</th>
+                      <th>Spoilage</th>
+                      <th>Storage Cost</th>
+                      <th>Net vs Today</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scenariosBody"></tbody>
+                </table>
+              </div>
+
+              <div class="enwr-strip">
+                <div>
+                  <strong>Need Cash Without Panic-Selling?</strong>
+                  <p id="enwrText">e-NWR pledge unlocks ~70% value in accredited storage.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="tab-vision" class="tab-panel">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h3>On-Device Grain &amp; Bag Scanner</h3>
+              <span class="hint">100% Free &amp; Offline Canvas AI</span>
+            </div>
+            <p class="muted">
+              Snap or upload a photo of stored grain, potato tubers, or damp sacks. Pixel HSV + texture variance analysis runs directly on your phone's CPU with zero internet or API cost.
+            </p>
+
+            <div class="upload-box">
+              <label for="grainPhotoInput" class="btn-primary upload-label">
+                Upload / Capture Grain Photo
+              </label>
+              <input id="grainPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+            </div>
+
+            <div class="sample-buttons">
+              <span class="muted">Or test instantly with offline samples:</span>
+              <div class="btn-row">
+                <button type="button" class="btn-secondary sample-btn" data-sample="healthy">Healthy Golden Maize</button>
+                <button type="button" class="btn-secondary sample-btn" data-sample="moldy">Damp / Moldy Paddy</button>
+                <button type="button" class="btn-secondary sample-btn" data-sample="pitted">Weevil-Pitted Wheat</button>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="visionCanvas" width="320" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Visual Triage Report</h3>
+              <span id="visionGradeBadge" class="tier-pill tier-low">Ready</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-label">Visual Anomaly</span>
+                <strong id="visionScoreOut" class="kpi-val">—</strong>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Mold Cluster</span>
+                <strong id="visionMoldOut" class="kpi-val">—</strong>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Moisture Stain</span>
+                <strong id="visionStainOut" class="kpi-val">—</strong>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Pitting Contrast</span>
+                <strong id="visionPittingOut" class="kpi-val">—</strong>
+              </div>
+            </div>
+
+            <div class="checklist-box">
+              <h4>Detected Surface Signals</h4>
+              <ul id="visionFindingsList">
+                <li>Select a grain photo or run an offline sample above to inspect surface quality.</li>
+              </ul>
+            </div>
+
+            <button type="button" id="applyVisionBtn" class="btn-primary" disabled>
+              Apply Visual Risk to Storage Check
+            </button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="tab-locker" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Offline Batch Locker (Saved on Device)</h3>
+            <span class="hint">Persisted locally via browser storage</span>
+          </div>
+          <p class="muted">
+            Track multiple crops across godowns or mud kothis. Works completely offline so farmers can review safe storage countdowns anytime in the field.
+          </p>
+          <div id="lockerList" class="locker-grid"></div>
+        </div>
+      </section>
+
+      
+      <section id="tab-advisor" class="tab-panel">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h3>Ask BhandarGhar AI</h3>
+              <span id="advisorModeBadge" class="hint">Offline AI Active</span>
+            </div>
+            <p class="muted">
+              Works 100% offline using your active batch context. Optionally connect a free Google AI Studio (Gemini) key below when online for extended Q&amp;A.
+            </p>
+
+            <div class="btn-row quick-prompts">
+              <button type="button" class="btn-secondary quick-ask" data-q="How should I dry this crop if rain starts today?">Rain drying plan?</button>
+              <button type="button" class="btn-secondary quick-ask" data-q="Should I sell today or get an e-NWR loan to avoid distress sale?">Avoid distress sale?</button>
+              <button type="button" class="btn-secondary quick-ask" data-q="How do I stop weevils and mold without toxic chemicals?">Stop weevils &amp; mold?</button>
+            </div>
+
+            <div class="field-row">
+              <label for="advisorQuestion">Your Question</label>
+              <textarea id="advisorQuestion" rows="3" placeholder="e.g., My maize bags feel warm after 12 days in Purnia. What should I do?"></textarea>
+            </div>
+            <button type="button" id="askAdvisorBtn" class="btn-primary">Get Advice</button>
+
+            <div id="advisorReplyBox" class="reply-box">
+              <div class="reply-meta">Source: <strong id="advisorSource">Offline On-Device AI</strong></div>
+              <pre id="advisorReplyText">Run a storage check or click a quick question above for instant guidance.</pre>
+            </div>
+
+            <details class="optional-key">
+              <summary>Optional: Connect Free Google Gemini API Key (Online Bonus)</summary>
+              <p class="muted">
+                Not required—the app works fully without any key. If you have a free Google AI Studio key, paste it here (stored only in this tab's sessionStorage).
+              </p>
+              <input id="geminiKeyInput" type="password" placeholder="Paste free AIza... key (optional)" />
+            </details>
+          </div>
+
+          <div class="card arch-card">
+            <div class="card-head">
+              <h3>Built for Real Farmers in Bihar</h3>
+              <span class="tier-pill tier-low">Hack2Skill Ready</span>
+            </div>
+            <ul class="arch-list">
+              <li>
+                <strong>Why Storage?</strong> Every hackathon focuses on leaf photos or price charts. Post-harvest spoilage (15–30% loss) and harvest distress selling silently cost Bihar farmers the most money.
+              </li>
+              <li>
+                <strong>Basic Smartphone Ready:</strong> Zero heavy frameworks, ~71 KB total code, works smoothly on ₹6,000 Android phones with 2 GB RAM.
+              </li>
+              <li>
+                <strong>True Patchy-Internet Resilience:</strong> Service Worker caches all files; agronomic spoilage math, Bihar Mann/Quintal conversion, e-NWR pledge logic, and Canvas HSV vision inspection all execute on-device offline.
+              </li>
+              <li>
+                <strong>Zero Paid Dependencies:</strong> Evaluators and farmers never hit paywalls, rate limits, or missing-key crashes.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
